@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buscador de Empleo · Generador de enlaces</title>
+<style>
+  :root{
+    --paper:#f6f1e4;
+    --ink:#1f2a24;
+    --ledger:#1e3a2f;
+    --ledger-light:#2f5443;
+    --gold:#b8863a;
+    --line:#c9bfa0;
+    --red:#9c3b2c;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Courier New', ui-monospace, monospace;
+    padding:24px 16px 60px;
+  }
+  .sheet{
+    max-width:640px;
+    margin:0 auto;
+    background:#fffdf7;
+    border:1px solid var(--line);
+    box-shadow:0 2px 0 var(--line), 0 8px 24px rgba(30,58,47,0.08);
+  }
+  .head{
+    background:var(--ledger);
+    color:var(--paper);
+    padding:22px 24px;
+    position:relative;
+    overflow:hidden;
+  }
+  .head::after{
+    content:"";
+    position:absolute;
+    right:-40px; top:-40px;
+    width:140px; height:140px;
+    border:2px solid rgba(184,134,58,0.35);
+    border-radius:50%;
+  }
+  .head h1{
+    font-family: Georgia, 'Times New Roman', serif;
+    margin:0 0 4px;
+    font-size:1.5rem;
+    letter-spacing:0.5px;
+  }
+  .head p{
+    margin:0;
+    font-size:0.8rem;
+    color:#cfd8d1;
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+  form{
+    padding:24px;
+    display:grid;
+    gap:16px;
+  }
+  label{
+    display:block;
+    font-size:0.72rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--ledger-light);
+    margin-bottom:6px;
+    font-weight:bold;
+  }
+  input, select{
+    width:100%;
+    padding:10px 10px;
+    border:none;
+    border-bottom:2px solid var(--line);
+    background:transparent;
+    font-family:inherit;
+    font-size:0.95rem;
+    color:var(--ink);
+  }
+  input:focus, select:focus{
+    outline:none;
+    border-bottom-color:var(--gold);
+  }
+  .row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:480px){ .row{ grid-template-columns:1fr; } }
+
+  button{
+    margin-top:6px;
+    padding:14px;
+    background:var(--red);
+    color:#fdf6ec;
+    border:none;
+    font-family:inherit;
+    font-size:0.9rem;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:background 0.15s ease;
+  }
+  button:hover{ background:#7c2e21; }
+
+  .results{
+    padding:0 24px 28px;
+    display:none;
+  }
+  .results.show{ display:block; }
+  .ledger-title{
+    font-size:0.72rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--ledger-light);
+    border-top:1px dashed var(--line);
+    padding-top:18px;
+    margin-bottom:10px;
+  }
+  .entry{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:12px 0;
+    border-bottom:1px dotted var(--line);
+  }
+  .entry:last-child{ border-bottom:none; }
+  .entry a{
+    color:var(--ledger);
+    text-decoration:none;
+    font-size:0.85rem;
+    line-height:1.4;
+    word-break:break-word;
+    flex:1;
+  }
+  .entry a:hover{ color:var(--red); text-decoration:underline; }
+  .copy-btn{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ledger-light);
+    font-size:0.68rem;
+    padding:6px 10px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .copy-btn:hover{ border-color:var(--gold); color:var(--gold); }
+  .tag{
+    display:inline-block;
+    font-size:0.62rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--gold);
+    border:1px solid var(--gold);
+    padding:2px 6px;
+    margin-bottom:5px;
+  }
+  footer{
+    text-align:center;
+    font-size:0.68rem;
+    color:var(--ledger-light);
+    padding-top:18px;
+    letter-spacing:0.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="head">
+    <h1>Generador de búsqueda de empleo</h1>
+    <p>LinkedIn · Google X-Ray Search</p>
+  </div>
+
+  <form id="jobForm">
+    <div>
+      <label for="puesto">Puesto</label>
+      <input id="puesto" type="text" value="Accounting Manager" placeholder="Ej. Accounting Manager">
+    </div>
+
+    <div>
+      <label for="especialidad">Especialidad / palabra clave</label>
+      <input id="especialidad" type="text" value="QuickBooks" placeholder="Ej. QuickBooks, Excel, SAP">
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="ubicacion">Ubicación</label>
+        <input id="ubicacion" type="text" value="Remote" placeholder="Ej. Remote, Mexico, CDMX">
+      </div>
+      <div>
+        <label for="dias">Publicado en los últimos</label>
+        <select id="dias">
+          <option value="86400">24 horas</option>
+          <option value="259200">3 días</option>
+          <option value="432000" selected>5 días</option>
+          <option value="604800">7 días (filtro nativo LinkedIn)</option>
+          <option value="2592000">30 días</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="submit">Generar enlaces de búsqueda</button>
+  </form>
+
+  <div class="results" id="results">
+    <div class="ledger-title">— Enlaces generados —</div>
+    <div id="entries"></div>
+  </div>
+
+  <footer>Guarda este archivo en tu GitHub · ábrelo cuando quieras buscar de nuevo</footer>
+</div>
+
+<script>
+const form = document.getElementById('jobForm');
+const resultsBox = document.getElementById('results');
+const entriesBox = document.getElementById('entries');
+
+function buildEntry(label, url, note){
+  const wrap = document.createElement('div');
+  wrap.className = 'entry';
+  wrap.innerHTML = `
+    <div style="flex:1">
+      <span class="tag">${label}</span><br>
+      <a href="${url}" target="_blank" rel="noopener">${note}</a>
+    </div>
+    <button class="copy-btn" type="button">Copiar</button>
+  `;
+  wrap.querySelector('.copy-btn').addEventListener('click', () => {
+    navigator.clipboard.writeText(url);
+    const btn = wrap.querySelector('.copy-btn');
+    btn.textContent = 'Copiado';
+    setTimeout(()=> btn.textContent = 'Copiar', 1200);
+  });
+  return wrap;
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  const puesto = document.getElementById('puesto').value.trim() || 'Accounting Manager';
+  const especialidad = document.getElementById('especialidad').value.trim();
+  const ubicacion = document.getElementById('ubicacion').value.trim() || 'Remote';
+  const segundos = document.getElementById('dias').value;
+
+  const keywords = `${puesto} ${especialidad}`.trim();
+  const encKeywords = encodeURIComponent(keywords);
+  const encUbicacion = encodeURIComponent(ubicacion);
+  const wtParam = /remote/i.test(ubicacion) ? '&f_WT=2' : '';
+
+  const linkedinUrl = `https://www.linkedin.com/jobs/search/?keywords=${encKeywords}&location=${encUbicacion}&f_TPR=r${segundos}${wtParam}`;
+
+  const xraySyntax = `site:linkedin.com/jobs "${puesto}" "${ubicacion}" "${especialidad}"`;
+  const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(xraySyntax)}&tbs=qdr:w`;
+
+  const indeedUrl = `https://www.indeed.com/jobs?q=${encodeURIComponent(keywords)}&l=${encUbicacion}&fromage=7`;
+
+  entriesBox.innerHTML = '';
+  entriesBox.appendChild(buildEntry('LinkedIn', linkedinUrl, linkedinUrl));
+  entriesBox.appendChild(buildEntry('Google X-Ray', googleUrl, xraySyntax));
+  entriesBox.appendChild(buildEntry('Indeed (extra)', indeedUrl, indeedUrl));
+
+  resultsBox.classList.add('show');
+});
+
+// Generar automáticamente al cargar con los valores por defecto
+form.dispatchEvent(new Event('submit'));
+</script>
+
+</body>
+</html>
